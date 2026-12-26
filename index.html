@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>投幣機原理 3D 互動館</title>
+<meta name="description" content="跟著一枚十元硬幣走進放大二十倍的投幣器，用 3D 模型、語音導覽與即時儀表，看懂投幣機如何分辨真幣與假幣。">
+<meta name="theme-color" content="#123b3a">
+<meta property="og:title" content="投幣機原理 3D 互動館"><meta property="og:description" content="一枚硬幣一秒鐘的旅程：斜軌、光學、線圈、判定、分幣、找零。"><meta property="og:type" content="website"><meta property="og:image" content="./docs/screenshot-wide.jpg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml"><link rel="icon" href="./icons/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="投幣機原理"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="投幣機街角 3D 場景，可拖曳旋轉與縮放"></canvas>
+<noscript><p id="nojs">這個網站需要 JavaScript 與 WebGL 才能顯示 3D 場景。</p></noscript>
+
+<header>
+  <h1><img src="./icons/icon.svg" alt="" width="34" height="34">投幣機原理</h1>
+  <div id="tools">
+    <button id="home" class="key">回到全景</button>
+    <button id="more" aria-expanded="false">設定</button>
+    <div id="menu">
+      <button id="voi" aria-pressed="true">語音旁白</button><button id="snd" aria-pressed="true">操作音效</button><button id="mus" aria-pressed="false">背景音樂</button><button id="night" aria-pressed="false">夜間場景</button><button id="lab-t" aria-pressed="true">零件標籤</button><button id="full">全螢幕</button><button id="share">複製本站連結</button><button id="inst" hidden>安裝到裝置</button>
+      <label>語速 <select id="rate"><option value="0.85">慢</option><option value="1">標準</option><option value="1.2">快</option></select></label>
+    </div>
+  </div>
+</header>
+
+<nav id="map" aria-label="展區捷徑" hidden></nav>
+<div id="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮小">－</button></div>
+
+<aside id="panel" aria-label="導覽與實驗面板">
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-t="tour" aria-selected="true">導覽</button><button role="tab" data-t="lab" aria-selected="false">實驗</button><button role="tab" data-t="dash" aria-selected="false">儀表</button><button role="tab" data-t="parts" aria-selected="false">零件</button><button role="tab" data-t="quiz" aria-selected="false">測驗</button>
+    <button id="fold" aria-label="收合面板" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </nav>
+  <section id="tour" class="page">
+    <p id="cn" class="mut"></p><h2 id="ct"></h2><ul id="cp"></ul><div id="cs"></div>
+    <label class="sel">前往站點 <select id="sel"></select></label>
+  </section>
+  <section id="lab" class="page" hidden>
+    <h2>投幣實驗</h2><p class="mut">點一枚投進放大模型，看看會被收下還是退回。</p>
+    <div id="coins"></div><p id="ci" class="mut">先選一枚硬幣</p><p id="res" aria-live="polite">等待投幣</p>
+    <div class="row"><span>播放速度</span><div id="spd" class="seg"><button data-s="40" aria-pressed="false">1/40</button><button data-s="12" aria-pressed="true">1/12</button><button data-s="4" aria-pressed="false">1/4</button></div></div>
+    <div class="row"><button id="pp">暫停</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="時間軸"></div><p class="mut">真實時間：<span id="rt"></span></p>
+    <div class="row"><button id="follow" class="tg" aria-pressed="false">跟拍硬幣</button><button id="cover" class="tg" aria-pressed="true">透明前蓋</button></div>
+    <h3>買飲料與找零</h3><p>目前金額 <b id="cr">0 元</b></p><div id="prods"></div><button id="ref">退幣</button>
+    <h3>錢箱物理實驗</h3><div class="row"><button id="pour">倒入 18 枚硬幣</button><button id="clr">清空</button></div>
+  </section>
+  <section id="dash" class="page" hidden>
+    <h2>即時儀表</h2><canvas id="scope" aria-label="感測波形"></canvas><canvas id="mcuc" aria-label="處理器判定"></canvas><canvas id="tubes" aria-label="幣管庫存"></canvas>
+    <p class="mut">低頻、高頻的讀數是教學用的相對值，不是實機數據。</p>
+    <h3>接受窗口實驗</h3><p>300 枚真的 10 元和 300 枚仿製幣排隊投入。拖動窗口寬度，看哪些會被收下。</p>
+    <canvas id="win" aria-label="真幣與仿製幣的量測分布"></canvas><label class="fr">窗口寬度 <b id="wv"></b><input id="wr" type="range" min="20" max="300" step="5" value="100"></label>
+    <div class="two"><p>真幣被誤退<b id="fr1"></b></p><p>仿製幣被誤收<b id="fa1"></b></p></div><div class="row"><button id="worn" class="tg" aria-pressed="false">改用磨損的舊幣</button><button id="best" class="tg">找出錯誤最少的寬度</button></div><p class="mut">分布由亂數模擬產生，用來說明取捨關係，不是實際偽幣的資料。</p>
+    <h3>集膚深度計算</h3><label class="sel">合金 <select id="alloy"><option value="3.6e-7">銅鎳合金（5 元、10 元）</option><option value="1.0e-7">鋁青銅（50 元）</option><option value="1.7e-8">純銅</option></select></label>
+    <label class="fr">頻率 <b id="fv"></b><input id="freq" type="range" min="10" max="500" step="10" value="60"></label><p>集膚深度約 <b id="dv"></b></p><canvas id="sk" aria-label="硬幣剖面的渦電流分布"></canvas><p class="mut">上圖是 1.6 mm 厚硬幣的剖面，左右兩端是表面。越亮表示渦電流越強。</p>
+  </section>
+  <section id="parts" class="page" hidden><h2>零件清單</h2><p class="mut">點選後，鏡頭會移到該零件。</p><div id="plist"></div></section>
+  <section id="quiz" class="page" hidden><h2>小測驗</h2><div id="qz"></div><h3>換你當微控制器</h3><p class="mut">看量測值，對照窗口表，決定要收進哪個幣管，還是退回。共 8 枚。</p><div id="gm"></div></section>
+  <div id="dock"><div id="bar"><i></i></div><button id="prev">上一站</button><button id="play"></button><button id="next">下一站</button></div>
+</aside>
+
+<p id="cap" hidden aria-live="off"></p>
+<div id="info" role="dialog" aria-labelledby="it" hidden><button id="ix" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><h3 id="it"></h3><p id="im"></p><div id="ib"></div></div>
+<p id="toast" role="status" hidden></p><p id="tip" hidden></p>
+
+<main id="start">
+  <div>
+    <p class="big">投幣機原理<br>3D 互動館</p>
+    <p>跟著一枚 10 元硬幣，走進放大 20 倍的投幣器，看機器怎麼在一秒內分辨真假。</p>
+    <div id="load"><b><i></i></b><span id="loadt">載入中</span></div>
+    <div id="go" hidden><button id="s1" class="pri">開始語音導覽</button><button id="s3" hidden></button><button id="s2">自由探索</button><p class="mut">電腦：拖曳旋轉、滾輪縮放。手機：單指旋轉、雙指縮放。</p></div>
+    <p id="err" hidden></p>
+  </div>
+</main>
+<script src="./js/app.js" defer></script>
+</body>
+</html>
